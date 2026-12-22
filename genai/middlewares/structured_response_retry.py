@@ -27,13 +27,11 @@ class StructuredResponseRetryMiddleware(AgentMiddleware):
             if self._is_valid(response=response):
                 return response
 
-            request.messages.append(
-                HumanMessage(
-                    content=f"Chame a ferramenta `{self.schema_name}` com os campos exigidos.",
-                    name="structured_response_retry",
-                )
+            cobranca: HumanMessage = HumanMessage(
+                content=f"Chame a ferramenta `{self.schema_name}` com os campos exigidos.",
+                name="structured_response_retry",
             )
-            response = await handler(request)
+            response = await handler(request.override(messages=[*request.messages, cobranca]))
 
         if self._is_valid(response=response):
             return response

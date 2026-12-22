@@ -30,6 +30,16 @@ nem compartilhe as chaves.
 Coloque os arquivos PDF em `data/raw/`. O programa processa todos os arquivos
 encontrados nessa pasta.
 
+### OCR
+
+Antes da classificação, o `ocr_agent` envia o PDF a um modelo da OpenAI, que o transcreve
+para Markdown. A classificação e a extração recebem essa transcrição.
+
+### Juiz
+
+Cada extração é conferida por um LLM juiz contra o texto transcrito. Se reprovada, o extrator
+recebe o feedback e refaz (até 3 vezes), usando somente o texto transcrito. Reprovações que persistem e falhas do juiz aparecem no terminal como avisos (`logging.warning`).
+
 ### Execucao
 
 Execute a partir da raiz do projeto:

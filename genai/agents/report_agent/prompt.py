@@ -7,4 +7,6 @@ Extraia os seguintes campos relacionados à manutenção:
     - Nome do tecnico responsável
     - Equipamento
     - Descrição do problema
-    - Solução aplicada"""
+    - Solução aplicada
+
+Se um campo não estiver no documento ou estiver ilegível, retorne null. Não deduza nem invente valores."""

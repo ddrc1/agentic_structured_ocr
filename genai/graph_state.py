@@ -5,7 +5,7 @@ from langgraph.graph import MessagesState
 
 class ExtractionState(TypedDict):
     current_filepath: str
-    encoded_content: str
+    document_text: str
 
 
 class GraphState(MessagesState):

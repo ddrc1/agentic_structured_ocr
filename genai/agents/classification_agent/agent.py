@@ -1,6 +1,3 @@
-import base64
-import pymupdf
-from pathlib import Path
 from dotenv import load_dotenv
 
 from langchain_openai import ChatOpenAI
@@ -17,12 +14,6 @@ from genai.agents.classification_agent.prompt import prompt
 
 load_dotenv()
 
-
-# model: ChatGoogleGenerativeAI = ChatGoogleGenerativeAI(
-#     model="gemma-4-26b-a4b-it",
-#     temperature=0
-# )
-
 model: ChatOpenAI = ChatOpenAI(
     model="gpt-4.1-nano",
     temperature=0,
@@ -37,37 +28,22 @@ agent: CompiledStateGraph = create_agent(
     response_format=ClassificationAgentSchema   
 )
 
-# def pdf_para_imagens_base64(caminho: str) -> list[str]:
-#     doc = pymupdf.open(caminho)
-#     imagens = []
-#     for pagina in doc:
-#         pix = pagina.get_pixmap(dpi=150)
-#         imagens.append(base64.b64encode(pix.tobytes("png")).decode())
-#     return imagens
-
-
 async def classification_agent(state: dict) -> Command:
-    with open(file=state["current_filepath"], mode="rb") as f:
-        file: bytes = f.read()
-
-    encoded_content: str = base64.b64encode(file).decode("ascii")
     messages: list[AnyMessage] = [
         SystemMessage(content=prompt),
-        # HumanMessage(content=[
-        #     {"type": "text", "text": "Classifique a imagem."},
-        #     {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{pdf_para_imagens_base64(state["current_file"])[0]}"}}
-        # ])
-        HumanMessage(content=[{
-            "type": "file",
-            "file": {
-                "filename": Path(state["current_filepath"]).name,
-                "file_data": f"data:application/pdf;base64,{encoded_content}",
-            },
-        }]),
+        HumanMessage(content=state["document_text"]),
     ]
 
-    model_response: dict = await agent.ainvoke(input={"messages": messages})
-    structured_response: ClassificationAgentSchema = model_response["structured_response"]
+    try:
+        model_response: dict = await agent.ainvoke(input={"messages": messages})
+        structured_response: ClassificationAgentSchema = model_response["structured_response"]
+    except Exception as e:
+        error_msg: str = f"Error occurred in file {state['current_filepath']} while invoking classification_agent: {e}"
+        return Command(
+            goto=END,
+            graph=Command.PARENT,
+            update={"errors": [error_msg]}
+        )
 
     goto: str
     errors: list[str] = []
@@ -88,7 +64,6 @@ async def classification_agent(state: dict) -> Command:
         goto=goto,
         graph=graph,
         update={
-            "encoded_content": encoded_content,
             "errors": errors
         }
     )
