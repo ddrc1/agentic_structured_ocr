@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 import base64
 from pathlib import Path
+import os
 
 from langchain_openai import ChatOpenAI
 from langchain.agents import create_agent
@@ -13,10 +14,11 @@ from genai.agents.ocr_agent.prompt import prompt
 
 load_dotenv()
 
+MODEL_NAME: str = os.getenv("DEFAULT_MODEL_NAME", "gpt-6-luna")
 
 model: ChatOpenAI = ChatOpenAI(
-    model="gpt-5.6-luna",
-    reasoning={"effort": None, "summary": "auto"},
+    model=MODEL_NAME,
+    reasoning={"effort": "medium", "summary": "auto"},
     timeout=60,
     max_retries=3
 )

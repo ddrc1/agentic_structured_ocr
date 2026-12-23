@@ -1,7 +1,7 @@
 import logging
-from typing import Awaitable, Callable, NotRequired
+from typing import Awaitable, Callable
 
-from langchain.agents.middleware import AgentMiddleware, AgentState
+from langchain.agents.middleware import AgentMiddleware
 from langchain.agents.middleware.types import ModelRequest, ModelResponse
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel

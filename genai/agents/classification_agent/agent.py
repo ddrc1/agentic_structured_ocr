@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
+import os
 
 from langchain_openai import ChatOpenAI
-from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.agents import create_agent
 from langchain.messages import SystemMessage, HumanMessage, AnyMessage
 from langgraph.graph.state import CompiledStateGraph
@@ -14,9 +14,11 @@ from genai.agents.classification_agent.prompt import prompt
 
 load_dotenv()
 
+MODEL_NAME: str = os.getenv("DEFAULT_MODEL_NAME", "gpt-6-luna")
+
 model: ChatOpenAI = ChatOpenAI(
-    model="gpt-4.1-nano",
-    temperature=0,
+    model=MODEL_NAME,
+    reasoning={"effort": "medium", "summary": "auto"},
     timeout=60,
     max_retries=3
 )
@@ -45,25 +47,15 @@ async def classification_agent(state: dict) -> Command:
             update={"errors": [error_msg]}
         )
 
-    goto: str
-    errors: list[str] = []
-    graph: str | None = None
     classification: str = structured_response.classification
-    if classification == "contract":
-        goto = "contract_agent"
-    elif classification == "report":
-        goto = "report_agent"
-    elif classification == "invoice":
-        goto = "invoice_agent"
-    else:
-        goto = END
-        graph = Command.PARENT
-        errors.append(f"Arquivo {state['current_filepath']} sem tipo definido. Opções possíveis: Contrato, relatório e nota fiscal / recibo")
-    
+    if classification == "other":
+        return Command(
+            goto=END,
+            graph=Command.PARENT,
+            update={"errors": [f"Arquivo {state['current_filepath']} sem tipo definido. Opções possíveis: Contrato, relatório e nota fiscal / recibo"]}
+        )
+
     return Command(
-        goto=goto,
-        graph=graph,
-        update={
-            "errors": errors
-        }
+        goto="extraction_agent",
+        update={"classification": classification}
     )

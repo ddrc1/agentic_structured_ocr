@@ -18,7 +18,7 @@ langfuse: Langfuse = Langfuse(
 )
 langfuse_handler = CallbackHandler()
 
-files: list[str] = glob("./data/raw/*")
+files: list[str] = glob("./data/raw/*.pdf")
 
 async def main():
     start: float = time.time()

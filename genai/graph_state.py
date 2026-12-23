@@ -6,6 +6,7 @@ from langgraph.graph import MessagesState
 class ExtractionState(TypedDict):
     current_filepath: str
     document_text: str
+    classification: str
 
 
 class GraphState(MessagesState):
