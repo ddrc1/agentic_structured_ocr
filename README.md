@@ -35,11 +35,6 @@ encontrados nessa pasta.
 Antes da classificação, o `ocr_agent` envia o PDF a um modelo da OpenAI, que o transcreve
 para Markdown. A classificação e a extração recebem essa transcrição.
 
-### Juiz
-
-Cada extração é conferida por um LLM juiz contra o texto transcrito. Se reprovada, o extrator
-recebe o feedback e refaz (até 3 vezes), usando somente o texto transcrito. Reprovações que persistem e falhas do juiz aparecem no terminal como avisos (`logging.warning`).
-
 ### Execucao
 
 Execute a partir da raiz do projeto:
@@ -59,8 +54,12 @@ O programa lê os arquivos presentes em `/data/raw` e grava os resultados em `da
 
 Para garantir uma execução rápida, utilizei a função Send para paralelizar as execuções e unificar tudo no final.
 
-Precisei utilizar um subgrafo para manter associado o nome do arquivo e o conteudo do mesmo.
+Precisei utilizar um subgrafo para manter associado o nome do arquivo e o conteudo do mesmo. Cada arquivo passa por ele em uma execução própria: o `ocr_agent` transcreve o PDF, o `classification_agent` define o tipo do documento e o `extraction_agent` extrai os campos.
 
-Separei as responsabilidades e cada agente. Poderia ter feito tudo em um só, mas como precisava manter custo baixo e ter mais segurança dos resultados, optei por essa arquitetura.
+Separei as responsabilidades entre os agentes. Poderia ter feito tudo em um só, mas como precisava manter custo baixo e ter mais segurança dos resultados, optei por essa arquitetura:
 
-Utilizei também um middleware customizado para assegurar que as saidas estruturadas sejam utilizadas.
+- **OCR**: Agente que lê o PDF. Os demais trabalham a partir da transcrição.
+- **Classificador**: Modelo pequeno, que apenas define se o documento é contrato, relatório de manutenção ou nota fiscal.
+- **Extrator**: um único agente para os três tipos. O tipo definido pelo classificador escolhe o prompt, o schema de saída e o CSV de destino, então um novo tipo de documento é uma nova entrada de configuração, sem um agente novo.
+
+Utilizei também dois middlewares customizados para assegurar que as saidas estruturadas sejam utilizadas e que elas estejam corretas.
